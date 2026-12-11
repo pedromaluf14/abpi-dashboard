@@ -442,6 +442,23 @@ footer{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; fo
   .off-row{ grid-template-columns:1fr auto; } .off-row .m.hide-sm{ display:none; }
   .eng-grid{ grid-template-columns:1fr; }
 }
+
+/* ===== aba Instagram e ThruPlay ===== */
+.sx-tabs{ width:fit-content; margin-top:6px; }
+.sx-h3{ font-size:10.5px; letter-spacing:.12em; color:var(--muted); font-weight:500; margin:0 0 10px; }
+.sx-tiles{ grid-template-columns:1fr 1fr; }
+.sx-tiles-5{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+.sx-aud{ display:grid; grid-template-columns:1fr 1fr 1.5fr; gap:22px; align-items:start; }
+.sx-cities h3{ font-size:10.5px; letter-spacing:.12em; color:var(--muted); font-weight:500; margin:0 0 12px; }
+.sx-city{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; margin-bottom:10px; font-size:13px; }
+.sx-city .n{ font-family:var(--mono); color:var(--ink-soft); font-size:12px; }
+.sx-city .bar{ grid-column:1/-1; height:6px; border-radius:2px; background:var(--card-3); overflow:hidden; }
+.sx-city .bar i{ display:block; height:100%; background:var(--muted); border-radius:2px; }
+.sx-city:first-child .bar i{ background:var(--pink); }
+[data-panel="social"] .dleg{ width:100%; max-width:300px; }
+.sx-note{ font-size:12px; color:var(--muted); margin:8px 0 0; }
+@media (max-width:900px){ .sx-aud{ grid-template-columns:1fr 1fr; } .sx-cities{ grid-column:1/-1; } .sx-tiles-5{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:640px){ .sx-tiles-5{ grid-template-columns:1fr 1fr; } .sx-aud{ grid-template-columns:1fr; } .sx-tabs{ width:100%; } .sx-tabs .tab-btn{ flex:1; padding:7px 8px; } }
 </style>
 </head>
 <body>
@@ -459,6 +476,11 @@ footer{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; fo
       </button>
     </div>
   </header>
+
+  <div class="tabs sx-tabs" role="tablist" aria-label="Seções do painel">
+    <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="geral">Leads e imóveis</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="social">Instagram e ThruPlay</button>
+  </div>
 
   <!-- ===== VISÃO GERAL ===== -->
   <div class="tab-panel active" data-panel="geral" role="tabpanel">
@@ -584,8 +606,94 @@ footer{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; fo
     </section>
   </div>
 
+  <!-- ===== INSTAGRAM E THRUPLAY ===== -->
+  <div class="tab-panel" data-panel="social" role="tabpanel">
+    <section class="hero hero-sm">
+      <div class="hero-top">
+        <span class="tag mono"><span class="v">INSTAGRAM</span>Perfil e campanha de ThruPlay<span class="live"></span></span>
+        <dl class="readout mono">
+          <div><dt>PERFIL</dt><dd id="sx-user" style="text-transform:none">—</dd></div>
+          <div><dt>SEGUIDORES</dt><dd id="sx-ro-fol">—</dd></div>
+          <div><dt>PUBLICAÇÕES</dt><dd id="sx-ro-media">—</dd></div>
+          <div><dt>ATUALIZADO</dt><dd id="sx-ro-updated">—</dd></div>
+        </dl>
+      </div>
+      <h1 class="hero-title sm"><span class="grad" id="sx-thru">—</span> ThruPlays<br><span class="soft" id="sx-title-period">carregando…</span></h1>
+      <p class="hero-sub"><span id="sx-period"></span> <span class="delta" id="sx-thru-d"></span></p>
+      <p class="summary" id="sx-summary"></p>
 
-  <footer class="mono"><span>DADOS · META ADS VIA WINDSOR.AI · ATUALIZA DE HORA EM HORA</span><span id="foot-updated"></span></footer>
+      <div class="filter-row">
+        <div class="seg" id="sx-periods">
+          <button type="button" class="seg-btn active" data-p="l7" title="Os 7 dias completos mais recentes. O dia de hoje não entra.">Últimos 7 dias</button>
+          <button type="button" class="seg-btn" data-p="month" title="Do dia 1 até ontem. O dia de hoje não entra.">Este mês</button>
+          <button type="button" class="seg-btn" data-p="l30" title="Os 30 dias completos mais recentes. O dia de hoje não entra.">Últimos 30 dias</button>
+        </div>
+        <label class="cmp-toggle" title="Compara com o período imediatamente anterior, quando há dados dele"><input type="checkbox" class="cmp-input" checked> Comparar com período anterior</label>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi glass"><span class="label mono">SEGUIDORES <span class="help" tabindex="0" role="note" aria-label="Total de seguidores do perfil hoje e quantas pessoas começaram a seguir no período, segundo o Instagram." data-tip="Total de seguidores do perfil hoje e quantas pessoas começaram a seguir no período, segundo o Instagram.">?</span></span><span class="value mono" id="sx-fol">—</span><span class="delta" id="sx-fol-d"></span></div>
+        <div class="kpi glass"><span class="label mono">VISUALIZAÇÕES <span class="help" tabindex="0" role="note" aria-label="Quantas vezes os conteúdos do perfil (reels, posts e stories) foram vistos no período, incluindo os anúncios. Dado do Instagram." data-tip="Quantas vezes os conteúdos do perfil (reels, posts e stories) foram vistos no período, incluindo os anúncios. Dado do Instagram.">?</span></span><span class="value mono" id="sx-views">—</span><span class="delta" id="sx-views-d"></span></div>
+        <div class="kpi glass"><span class="label mono">VISITAS AO PERFIL <span class="help" tabindex="0" role="note" aria-label="Quantas vezes alguém abriu o perfil do Instagram depois de ver o anúncio da campanha de ThruPlay, segundo o Meta." data-tip="Quantas vezes alguém abriu o perfil do Instagram depois de ver o anúncio da campanha de ThruPlay, segundo o Meta.">?</span></span><span class="value mono" id="sx-visits">—</span><span class="delta" id="sx-visits-d"></span></div>
+        <div class="kpi glass"><span class="label mono">CUSTO POR THRUPLAY <span class="help" tabindex="0" role="note" aria-label="Investimento na campanha ÷ ThruPlays. ThruPlay é quando o vídeo é assistido até o fim ou por pelo menos 15 segundos." data-tip="Investimento na campanha ÷ ThruPlays. ThruPlay é quando o vídeo é assistido até o fim ou por pelo menos 15 segundos.">?</span></span><span class="value mono" id="sx-cpt">—</span><span class="delta" id="sx-cpt-d"></span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
+        <div><h2>Campanha de ThruPlay</h2><span class="card-sub" id="sx-camp-sub"></span></div></div>
+      <div class="sec">
+        <div class="sec-tiles sx-tiles">
+          <div class="tile"><span class="l mono">INVESTIMENTO <span class="help" tabindex="0" role="note" aria-label="Quanto foi gasto na campanha de ThruPlay no período, segundo o Meta." data-tip="Quanto foi gasto na campanha de ThruPlay no período, segundo o Meta.">?</span></span><span class="v mono" id="sx-spend">—</span><span class="delta" id="sx-spend-d"></span></div>
+          <div class="tile"><span class="l mono">ALCANCE <span class="help" tabindex="0" role="note" aria-label="Pessoas diferentes que viram o anúncio pelo menos uma vez. Não se soma dia a dia: é o número consolidado do Meta, por isso só aparece quando o período inteiro é da campanha de ThruPlay." data-tip="Pessoas diferentes que viram o anúncio pelo menos uma vez. Não se soma dia a dia: é o número consolidado do Meta, por isso só aparece quando o período inteiro é da campanha de ThruPlay.">?</span></span><span class="v mono" id="sx-reach">—</span><span class="delta" id="sx-reach-d"></span></div>
+          <div class="tile"><span class="l mono">REPRODUÇÕES DE 3 S <span class="help" tabindex="0" role="note" aria-label="Quantas vezes o vídeo tocou por pelo menos 3 segundos." data-tip="Quantas vezes o vídeo tocou por pelo menos 3 segundos.">?</span></span><span class="v mono" id="sx-plays">—</span><span class="delta" id="sx-plays-d"></span></div>
+          <div class="tile"><span class="l mono">CPM <span class="help" tabindex="0" role="note" aria-label="Custo para aparecer mil vezes: investimento ÷ impressões × 1.000." data-tip="Custo para aparecer mil vezes: investimento ÷ impressões × 1.000.">?</span></span><span class="v mono" id="sx-cpm">—</span><span class="delta" id="sx-cpm-d"></span></div>
+        </div>
+        <div><h3 class="mono sx-h3">QUANTO DO VÍDEO AS PESSOAS ASSISTIRAM</h3><div class="vf" id="sx-vf"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-7"/><path d="M14 8h6v6"/></svg></span>
+        <div><h2>ThruPlays por dia</h2><span class="card-sub" id="sx-thru-sub"></span></div></div>
+      <svg id="sx-thru-chart" class="chart" role="img" aria-label="ThruPlays por dia"></svg>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M19 8v6M16 11h6"/></svg></span>
+        <div><h2>Crescimento do perfil</h2><span class="card-sub" id="sx-grow-sub"></span></div></div>
+      <div class="sec-tiles sx-tiles sx-tiles-5">
+        <div class="tile"><span class="l mono">NOVOS SEGUIDORES <span class="help" tabindex="0" role="note" aria-label="Pessoas que começaram a seguir o perfil no período. O Instagram não informa quem deixou de seguir neste número." data-tip="Pessoas que começaram a seguir o perfil no período. O Instagram não informa quem deixou de seguir neste número.">?</span></span><span class="v mono" id="sx-new">—</span><span class="delta" id="sx-new-d"></span></div>
+        <div class="tile"><span class="l mono">CURTIDAS <span class="help" tabindex="0" role="note" aria-label="Curtidas em posts, reels e vídeos do perfil no período." data-tip="Curtidas em posts, reels e vídeos do perfil no período.">?</span></span><span class="v mono" id="sx-likes">—</span><span class="delta" id="sx-likes-d"></span></div>
+        <div class="tile"><span class="l mono">COMENTÁRIOS <span class="help" tabindex="0" role="note" aria-label="Comentários em posts, reels e vídeos do perfil no período." data-tip="Comentários em posts, reels e vídeos do perfil no período.">?</span></span><span class="v mono" id="sx-comments">—</span><span class="delta" id="sx-comments-d"></span></div>
+        <div class="tile"><span class="l mono">COMPARTILHAMENTOS <span class="help" tabindex="0" role="note" aria-label="Vezes que os conteúdos do perfil foram compartilhados no período." data-tip="Vezes que os conteúdos do perfil foram compartilhados no período.">?</span></span><span class="v mono" id="sx-shares">—</span><span class="delta" id="sx-shares-d"></span></div>
+        <div class="tile"><span class="l mono">SALVAMENTOS <span class="help" tabindex="0" role="note" aria-label="Vezes que os conteúdos do perfil foram salvos no período." data-tip="Vezes que os conteúdos do perfil foram salvos no período.">?</span></span><span class="v mono" id="sx-saves">—</span><span class="delta" id="sx-saves-d"></span></div>
+      </div>
+      <h3 class="mono sx-h3" style="margin-top:18px">NOVOS SEGUIDORES POR DIA</h3>
+      <svg id="sx-fol-chart" class="chart" role="img" aria-label="Novos seguidores por dia"></svg>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <div><h2>Quem assistiu o vídeo</h2><span class="card-sub" id="sx-who-sub"></span></div></div>
+      <div class="donuts">
+        <div class="dpanel"><h3 class="mono">GÊNERO</h3><svg viewBox="0 0 120 120" class="donut" id="d-tgender"></svg><div class="dleg" id="l-tgender"></div></div>
+        <div class="dpanel"><h3 class="mono">IDADE</h3><svg viewBox="0 0 120 120" class="donut" id="d-tage"></svg><div class="dleg" id="l-tage"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+        <div><h2>Quem segue o perfil</h2><span class="card-sub" id="sx-aud-sub"></span></div></div>
+      <div class="sx-aud">
+        <div class="dpanel"><h3 class="mono">GÊNERO</h3><svg viewBox="0 0 120 120" class="donut" id="d-fgender"></svg><div class="dleg" id="l-fgender"></div></div>
+        <div class="dpanel"><h3 class="mono">IDADE</h3><svg viewBox="0 0 120 120" class="donut" id="d-fage"></svg><div class="dleg" id="l-fage"></div></div>
+        <div class="sx-cities"><h3 class="mono">DENSIDADE POR CIDADE <span class="help" tabindex="0" role="note" aria-label="Em quais cidades estão os seguidores do perfil (as que o Instagram informa). A barra mostra a fatia de cada cidade no total de seguidores." data-tip="Em quais cidades estão os seguidores do perfil (as que o Instagram informa). A barra mostra a fatia de cada cidade no total de seguidores.">?</span></h3><div id="sx-cities"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="mono"><span>DADOS · META ADS E INSTAGRAM VIA WINDSOR.AI · ATUALIZA DE HORA EM HORA</span><span id="foot-updated"></span></footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
@@ -764,16 +872,16 @@ function lineChart(svg, series, opts={}){
   const tip=$('#tip'), cross=svg.querySelector('.cross');
   svg.querySelectorAll('.hit').forEach(h=>{
     const show=()=>{ const i=+h.dataset.i; cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.style.opacity=1;
-      tip.innerHTML=`<b>${longDay(days[i],{weekday:'short',day:'numeric',month:'short'})}</b><br>${leadsTxt(series[i])}`+(opts.spend?`<br>${brl(opts.spend[i])} investidos`:'');
+      tip.innerHTML=`<b>${longDay(days[i],{weekday:'short',day:'numeric',month:'short'})}</b><br>${(opts.fmt||leadsTxt)(series[i])}`+(opts.spend?`<br>${brl(opts.spend[i])} investidos`:'');
       tip.classList.add('show'); };
     h.addEventListener('pointerenter',show);
     h.addEventListener('pointermove',e=>{ show(); tip.style.left=e.clientX+'px'; tip.style.top=(e.clientY-14)+'px'; });
     h.addEventListener('pointerleave',()=>{ tip.classList.remove('show'); cross.style.opacity=0; });
   });
 }
-function donut(id, data){
+function donut(id, data, o={}){ const fmt=o.fmt||leadsTxt;
   const svg=$('#d-'+id), leg=$('#l-'+id), entries=Object.entries(data).filter(([,v])=>v>0);
-  if (!entries.length){ svg.innerHTML=''; leg.innerHTML='<p class="eng-empty">Sem leads no período.</p>'; return; }
+  if (!entries.length){ svg.innerHTML=''; leg.innerHTML=`<p class="eng-empty">${o.empty||'Sem leads no período.'}</p>`; return; }
   const total=entries.reduce((a,[,v])=>a+v,0); let ang=-Math.PI/2; const R=50, r=36, cx=60, cy=60;
   const arc=(a0,a1)=>{ const L=a1-a0>Math.PI?1:0, p=(a,rad)=>[cx+rad*Math.cos(a), cy+rad*Math.sin(a)];
     const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r);
@@ -781,7 +889,7 @@ function donut(id, data){
   const top=entries.slice().sort((a,b)=>b[1]-a[1])[0];
   const GR=['#8E8E94','#5E5E63','#C9C9CE','#434346','#A9A9AE','#2F2F32','#77777C']; let gi=0; const COL=entries.map(e=>e===top?'#FB2576':GR[gi++%GR.length]);
   svg.innerHTML=entries.map(([k,v],i)=>{ const a0=ang, a1=ang+Math.max(v/total*Math.PI*2-(entries.length>1?0.025:0.0001),0.001); ang+=v/total*Math.PI*2;
-      return `<path d="${arc(a0,a1)}" fill="${COL[i]}"><title>${esc(k)}: ${leadsTxt(v)} (${Math.round(v/total*100)}%)</title></path>`; }).join('')
+      return `<path d="${arc(a0,a1)}" fill="${COL[i]}"><title>${esc(k)}: ${fmt(v)} (${Math.round(v/total*100)}%)</title></path>`; }).join('')
     +`<text x="60" y="58" text-anchor="middle" class="d-big">${Math.round(top[1]/total*100)}%</text><text x="60" y="73" text-anchor="middle" class="d-small">${esc(top[0])}</text>`;
   leg.innerHTML=entries.map(([k,v],i)=>`<div class="item"><span class="sw" style="background:${COL[i]}"></span>${esc(k)}<span class="pct">${Math.round(v/total*100)}%</span></div>`).join('');
 }
@@ -994,6 +1102,111 @@ function renderCrm(){
 }
 
 
+
+/* =============== INSTAGRAM E THRUPLAY ===============
+   Instagram (orgânico, conector "instagram" do Windsor): seguidores, novos seguidores, visualizações e
+   interações por dia; público dos seguidores (gênero, idade, cidade).
+   Campanha de ThruPlay (Meta Ads): ThruPlays, reproduções, retenção do vídeo, visitas ao perfil e quem assistiu.
+   A campanha só conta a partir do primeiro dia com ThruPlay (antes ela tinha outra otimização). */
+let sxPer='l7';
+const SX_LBL={ l7:'Últimos 7 dias', month:'', l30:'Últimos 30 dias' };
+const SX_KEY={ l7:'last7', month:'month', l30:'last30' };
+function sxRange(per){
+  if (per==='l7') return { a:L7[0], b:L7[1], pa:P7[0], pb:P7[1] };
+  if (per==='month') return { a:MON[0], b:MON[1], pa:MONP[0], pb:MONP[1] };
+  const a=add(T,-30); return { a, b:Y, pa:add(a,-30), pb:add(a,-1) };
+}
+function sxSum(daily, a, b, len){ if (!a) return null; const r=new Array(len).fill(0);
+  for (const d in daily) if (d>=a && d<=b) daily[d].forEach((v,i)=>r[i]+=v||0); return r; }
+const sxHas=(daily,a,b)=>daily && a && daysIn(a,b).every(d=>d in daily);
+const thruTxt=n=>int(n)+(n===1?' ThruPlay':' ThruPlays');
+function renderSocial(){
+  const S=M.social||{}, IG=S.ig||{}, TH=S.thru||{}, igd=IG.daily||{}, thd=TH.daily||{};
+  const R=sxRange(sxPer), when=sxPer==='month'?`${cap1(monthName(MON[0]))}, até ontem`:SX_LBL[sxPer];
+  /* ---- campanha de ThruPlay: começa no 1º dia com ThruPlay ---- */
+  const tStart=Object.keys(thd).sort().find(d=>thd[d][2]>0)||null;
+  const ta=tStart&&R.a<tStart?tStart:R.a, clipped=tStart&&R.a<tStart;
+  const th=sxSum(thd, ta, R.b, 10)||new Array(10).fill(0);
+  const tpOk=cmpOn && tStart && R.pa>=tStart;
+  const tp=tpOk?sxSum(thd, R.pa, R.pb, 10):null;
+  const [spend,impr,thru,plays,p25,p50,p75,p100,visits]=th;
+  const cpt=thru?spend/thru:null, pcpt=tp&&tp[2]?tp[0]/tp[2]:null;
+  const d=(v,o,good)=>o?chg(v/o-1,good):'';
+  $('#sx-thru').textContent=int(thru);
+  $('#sx-title-period').textContent=when.toLowerCase();
+  $('#sx-period').textContent=(clipped?'Campanha de ThruPlay desde '+fD(tStart):'Campanha de ThruPlay')+' · '+fRange(ta,R.b);
+  $('#sx-thru-d').innerHTML=tp?d(thru,tp[2],true)+` <span class="prev">vs ${int(tp[2])} no período anterior</span>`:'';
+  $('#sx-cpt').textContent=cpt!=null?brl(cpt,2):'—'; $('#sx-cpt-d').innerHTML=cpt&&pcpt?chg(cpt/pcpt-1,false):'';
+  $('#sx-visits').textContent=int(visits); $('#sx-visits-d').innerHTML=tp?d(visits,tp[8],true):'';
+  $('#sx-camp-sub').textContent='[LUZIAC] Engajamento · '+fRange(ta,R.b)+(clipped?' (início do ThruPlay em '+fD(tStart)+')':'');
+  $('#sx-spend').textContent=brl(spend,2); $('#sx-spend-d').innerHTML=tp?chg(spend/tp[0]-1,null):'';
+  const rch=(TH.reach||{})[SX_KEY[sxPer]], showR=!clipped && rch>0;
+  $('#sx-reach').textContent=showR?int(rch):'—';
+  $('#sx-reach-d').innerHTML=showR&&sxPer==='l7'&&tpOk&&TH.reach.prev7?chg(rch/TH.reach.prev7-1,true):(showR?'':'<span class="prev">período começa antes do ThruPlay</span>');
+  $('#sx-plays').textContent=int(plays); $('#sx-plays-d').innerHTML=tp?d(plays,tp[3],true):'';
+  const cpm=impr?spend/impr*1000:null, pcpm=tp&&tp[1]?tp[0]/tp[1]*1000:null;
+  $('#sx-cpm').textContent=cpm!=null?brl(cpm,2):'—'; $('#sx-cpm-d').innerHTML=cpm&&pcpm?chg(cpm/pcpm-1,false):'';
+  vfunnel($('#sx-vf'), [
+    { l:'Reproduções de 3 s', v:plays },
+    { l:'Assistiram 25%', v:p25, r:rate(p25,plays) },
+    { l:'Assistiram 50%', v:p50, r:rate(p50,p25) },
+    { l:'Assistiram 75%', v:p75, r:rate(p75,p50) },
+    { l:'Assistiram até o fim', s:`${int(thru)} ThruPlays (fim ou 15 s)`, v:p100, r:rate(p100,p75), bg:'var(--pink)' },
+  ]);
+  const tdays=tStart?daysIn(ta,R.b):[];
+  $('#sx-thru-sub').textContent=tStart?fRange(ta,R.b):'Sem ThruPlays ainda';
+  lineChart($('#sx-thru-chart'), tdays.map(x=>(thd[x]||[])[2]||0), { days:tdays.length?tdays:[R.b], spend:tdays.map(x=>(thd[x]||[])[0]||0), fmt:thruTxt });
+
+  /* ---- Instagram ---- */
+  const ig=sxSum(igd, R.a, R.b, 7)||new Array(7).fill(0), ipOk=cmpOn && sxHas(igd,R.pa,R.pb);
+  const ip=ipOk?sxSum(igd, R.pa, R.pb, 7):null;
+  const [nf,views,inter,likes,comments,shares,saves]=ig;
+  const igMissing=!daysIn(R.a,R.b).every(x=>x in igd);
+  $('#sx-fol').textContent=IG.followers?int(IG.followers):'—';
+  const hist=IG.followersHist||{}, h0=Object.keys(hist).sort().filter(x=>x<=R.a).pop();
+  const net=h0&&IG.followers?IG.followers-hist[h0]:null;
+  $('#sx-fol-d').innerHTML=`<span class="chg ${nf>0?'up-good':'neutral'}">+${int(nf)}</span> <span class="prev">novos no período${net!=null?` · saldo ${net>=0?'+':'−'}${int(Math.abs(net))} desde ${fD(h0)}`:''}</span>`;
+  $('#sx-views').textContent=int(views); $('#sx-views-d').innerHTML=ip?d(views,ip[1],true):'';
+  $('#sx-new').textContent=int(nf); $('#sx-new-d').innerHTML=ip?d(nf,ip[0],true):'';
+  [['likes',likes,3],['comments',comments,4],['shares',shares,5],['saves',saves,6]].forEach(([k,v,i])=>{ $('#sx-'+k).textContent=int(v); $('#sx-'+k+'-d').innerHTML=ip?d(v,ip[i],true):''; });
+  const idays=daysIn(R.a,R.b);
+  $('#sx-grow-sub').textContent='@'+(IG.username||'')+' · '+fRange(R.a,R.b)+(igMissing?' · o Instagram só devolve os últimos 30 dias; o histórico cresce a cada atualização':'');
+  lineChart($('#sx-fol-chart'), idays.map(x=>(igd[x]||[])[0]||0), { days:idays, fmt:n=>int(n)+(n===1?' novo seguidor':' novos seguidores') });
+
+  /* ---- quem assistiu (ThruPlays por gênero e idade) ---- */
+  const A=((TH.audience||{})[SX_KEY[sxPer]])||{};
+  $('#sx-who-sub').textContent='ThruPlays da campanha por gênero e idade · '+when;
+  const gl={}; Object.entries(A.gender||{}).forEach(([g,v])=>{ const l=GENDER[g]||g; gl[l]=(gl[l]||0)+v; });
+  const AGES=['13-17','18-24','25-34','35-44','45-54','55-64','65+'], al=o=>{ const r={}; AGES.forEach(a=>{ if (o&&o[a]) r[a]=o[a]; }); return r; };
+  donut('tgender',gl,{fmt:thruTxt,empty:'Sem ThruPlays no período.'}); donut('tage',al(A.age),{fmt:thruTxt,empty:'Sem ThruPlays no período.'});
+
+  /* ---- quem segue (público atual dos seguidores) ---- */
+  const F=IG.audience||{}, folTxt=n=>int(n)+' seguidores';
+  $('#sx-aud-sub').textContent='Seguidores de @'+(IG.username||'')+' hoje, segundo o Instagram';
+  const fg={}; Object.entries(F.gender||{}).forEach(([g,v])=>{ const l=GENDER[g]||g; fg[l]=(fg[l]||0)+v; });
+  donut('fgender',fg,{fmt:folTxt,empty:'Sem dados.'}); donut('fage',al(F.age),{fmt:folTxt,empty:'Sem dados.'});
+  const cs=(F.cities||[]).slice(0,10), tot=IG.followers||cs.reduce((x,c)=>x+c[1],0), mx=cs.length?cs[0][1]:1;
+  $('#sx-cities').innerHTML=cs.length?cs.map(([c,v])=>`<div class="sx-city"><span>${esc(c.replace(/, .*$/,''))}<span class="n" style="margin-left:6px">${esc((c.match(/, (.*)$/)||[,''])[1])}</span></span><span class="n">${int(v)} · ${Math.round(v/tot*100)}%</span><span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span></div>`).join('')
+    +`<p class="sx-note">As ${cs.length} cidades com mais seguidores somam ${Math.round(cs.reduce((x,c)=>x+c[1],0)/tot*100)}% do perfil.</p>`:'<p class="eng-empty">Sem dados.</p>';
+
+  /* ---- topo ---- */
+  const cTxt=cpt!=null?`, a ${brl(cpt,2)} cada`:'';
+  $('#sx-summary').textContent=`${when}: a campanha gerou ${thruTxt(thru)}${cTxt} e ${int(visits)} visitas ao perfil. O Instagram teve ${int(views)} visualizações e ganhou ${int(nf)} ${nf===1?'novo seguidor':'novos seguidores'}.`;
+}
+function initSocial(){
+  const S=M.social; if (!S){ $('.sx-tabs').hidden=true; return; }
+  const IG=S.ig||{};
+  $('#sx-user').textContent=IG.username?'@'+IG.username:'—'; $('#sx-ro-fol').textContent=IG.followers?int(IG.followers):'—';
+  $('#sx-ro-media').textContent=IG.media?int(IG.media):'—'; $('#sx-ro-updated').textContent=$('#ro-updated').textContent;
+  $$('#sx-periods .seg-btn').forEach(b=>b.addEventListener('click',()=>{ sxPer=b.dataset.p; $$('#sx-periods .seg-btn').forEach(x=>x.classList.toggle('active',x===b)); renderSocial(); }));
+  $$('.cmp-input').forEach(i=>i.addEventListener('change',()=>renderSocial()));
+  const show=t=>{ $$('.sx-tabs .tab-btn').forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
+    $$('.tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===t)); try{ history.replaceState(null,'',t==='social'?'#instagram':location.pathname+location.search); }catch(e){} };
+  $$('.sx-tabs .tab-btn').forEach(b=>b.addEventListener('click',()=>{ show(b.dataset.tab); if (b.dataset.tab==='social') renderSocial(); }));
+  if (location.hash==='#instagram') show('social');
+  renderSocial();
+}
+
 /* =============== início =============== */
 function init(data){
   M=data; setup(); HL=buildNews();
@@ -1026,7 +1239,7 @@ function init(data){
   });
   addEventListener('keydown',ev=>{ if (ev.key==='Escape'&&!$('#modal').hidden) closeVideo(); });
 
-  renderSaldo(); renderNews(); renderVG();
+  renderSaldo(); renderNews(); renderVG(); initSocial();
 }
 /* crm.json é opcional: se falhar, o painel abre só com o Meta */
 const crmLoad=fetch('crm.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);

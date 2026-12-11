@@ -19,7 +19,17 @@ Formato de saída (lido pelo index.html):
   "budgets": {"<campanha>": {"type": "CBO"|"ABO", "daily": reais, "adsets": n}},  # só o total da conta é usado
   "props": {"<código>": {"live": bool, "price": "R$ 1.900.000"|null,
                           "videos": [{"thumb", "preview", "ig", "active"}]}},
-  "engagement": {"last7"|"month": {"spend", "impr", "reach", "videoViews"}}   # campanha de engajamento
+  "engagement": {"last7"|"month": {"spend", "impr", "reach", "videoViews"}},  # campanha de engajamento
+  "social": {                                                   # aba "Instagram e ThruPlay"
+    "ig": {"username", "followers", "media", "followersHist": {"AAAA-MM-DD": n},
+           "daily": {"AAAA-MM-DD": [novos seguidores, visualizações, interações, curtidas,
+                                    comentários, compartilhamentos, salvamentos]},
+           "audience": {"gender": {}, "age": {}, "cities": [[cidade, n], ...]}},   # seguidores
+    "thru": {"campaign", "daily": {"AAAA-MM-DD": [spend, impr, thruplays, plays 3s, p25, p50, p75, p100,
+                                                 visitas ao perfil, engajamento com o post]},
+             "reach": {"last7"|"prev7"|"month"|"last30": n},
+             "audience": {"last7"|"month"|"last30": {"gender": {}, "age": {}}}}       # ThruPlays
+  }
 }
 """
 import glob
@@ -38,7 +48,12 @@ ACCOUNT_ID = "648023391646107"  # [LUZIAC] ABPI - BORA PRA INDAIATUBA (Meta Ads)
 # Lead = "Leads (formulário)" do Gerenciador de Anúncios. NÃO usar actions_lead
 # (soma os leads do pixel do site e não bate com o Gerenciador).
 LEAD_FIELD = "actions_onsite_conversion_lead_grouped"
-ENGAGEMENT_CAMPAIGN = "[LUZIAC] Engajamento (engajamento)"
+ENGAGEMENT_CAMPAIGN = "[LUZIAC] Engajamento (engajamento)"   # campanha de ThruPlay (vídeo)
+IG_ACCOUNT = "17841474514016892"  # Instagram @abpiborapraindaiatuba (conector "instagram" do Windsor)
+THRU = "video_thruplay_watched_actions_video_view"   # ThruPlays: vídeo assistido até o fim ou por 15 s
+VIDEO_FIELDS = [THRU, "actions_video_view", "video_p25_watched_actions_video_view",
+                "video_p50_watched_actions_video_view", "video_p75_watched_actions_video_view",
+                "video_p100_watched_actions_video_view", "instagram_profile_visits", "actions_post_engagement"]
 START_DATE = "2026-01-01"       # primeiro dia da série diária (período personalizado)
 MAX_VIDEOS = 3                  # criativos guardados por imóvel
 CODE_RE = re.compile(r"\b([A-Z]{2}\d{4,6})\b")                       # código do imóvel no nome do criativo
@@ -53,15 +68,15 @@ class WindsorError(Exception):
     pass
 
 
-def windsor(api_key, fields, date_from, date_to):
+def windsor(api_key, fields, date_from, date_to, connector="facebook", account=ACCOUNT_ID):
     params = urllib.parse.urlencode({
         "api_key": api_key,
         "date_from": date_from,
         "date_to": date_to,
         "fields": ",".join(fields),
-        "select_accounts": ACCOUNT_ID,
+        "select_accounts": account,
     })
-    url = f"https://connectors.windsor.ai/facebook?{params}"
+    url = f"https://connectors.windsor.ai/{connector}?{params}"
     try:
         with urllib.request.urlopen(url, timeout=300) as resp:
             payload = json.load(resp)
@@ -135,6 +150,7 @@ def main() -> int:
     prev7 = ((today - timedelta(days=14)).isoformat(), (today - timedelta(days=8)).isoformat())
     # "Este mês": do dia 1 até ontem (no dia 1, mostra o mês anterior inteiro)
     month = (yesterday.replace(day=1).isoformat(), yesterday.isoformat())
+    last30 = ((today - timedelta(days=30)).isoformat(), yesterday.isoformat())
     today_s = today.isoformat()
     recent_from = (today - timedelta(days=2)).isoformat()
 
@@ -145,7 +161,7 @@ def main() -> int:
 
         # Alcance não pode ser somado dia a dia: busca o consolidado do Meta por período.
         reach, eng_reach = {}, {}
-        for key, (frm, to) in (("last7", last7), ("prev7", prev7), ("month", month)):
+        for key, (frm, to) in (("last7", last7), ("prev7", prev7), ("month", month), ("last30", last30)):
             acc_rows = windsor(api_key, ["account_name", "reach"], frm, to)
             camp_rows = windsor(api_key, ["campaign", "reach"], frm, to)
             reach[key] = {"account": int(sum(n(r.get("reach")) for r in acc_rows)), "campaigns": {}}
@@ -192,6 +208,21 @@ def main() -> int:
                                     "thumbnail_url", "ad_preview_shareable_link", "instagram_permalink_url"],
                           (today - timedelta(days=30)).isoformat(), today_s)
         camp_names = windsor(api_key, ["campaign"], START_DATE, today_s)
+
+        # ---- campanha de ThruPlay: série diária com as métricas de vídeo e quem assistiu ----
+        thru_rows = [r for r in windsor(api_key, ["date", "campaign", "spend", "impressions"] + VIDEO_FIELDS,
+                                        START_DATE, today_s) if r.get("campaign") == ENGAGEMENT_CAMPAIGN]
+        thru_aud = {}
+        for key, (frm, to) in (("last7", last7), ("month", month), ("last30", last30)):
+            rows = windsor(api_key, ["campaign", "gender", "age", THRU], frm, to)
+            g, a = defaultdict(int), defaultdict(int)
+            for r in rows:
+                if r.get("campaign") != ENGAGEMENT_CAMPAIGN:
+                    continue
+                v = int(n(r.get(THRU)))
+                g[r.get("gender") or "unknown"] += v
+                a[r.get("age") or "unknown"] += v
+            thru_aud[key] = {"gender": dict(g), "age": dict(a)}
     except WindsorError as e:
         print(f"::error::ERRO Windsor {e}")
         return 1
@@ -283,6 +314,77 @@ def main() -> int:
         if os.path.basename(f) not in keep_files:
             os.remove(f)
 
+    prev = {}
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            prev = json.load(f)
+    except Exception:
+        pass
+    prev_social = prev.get("social") or {}
+
+    # ---- campanha de ThruPlay ----
+    thru_daily = defaultdict(lambda: [0.0] + [0] * 9)
+    for r in thru_rows:
+        d = r.get("date")
+        if not d:
+            continue
+        x = thru_daily[d]
+        x[0] += n(r.get("spend"))
+        x[1] += int(n(r.get("impressions")))
+        for i, fld in enumerate(VIDEO_FIELDS):
+            x[2 + i] += int(n(r.get(fld)))
+    thru = {
+        "campaign": ENGAGEMENT_CAMPAIGN,
+        "daily": {d: [round(v[0], 2)] + v[1:] for d, v in sorted(thru_daily.items()) if any(v)},
+        "reach": {k: eng_reach[k] for k in ("last7", "prev7", "month", "last30")},
+        "audience": thru_aud,
+    }
+
+    # ---- Instagram (orgânico). Se falhar, mantém o que já havia; o resto do painel segue. ----
+    ig = prev_social.get("ig") or {}
+    try:
+        ig_days = windsor(api_key, ["date", "follower_count_1d", "views", "total_interactions", "likes",
+                                    "comments", "shares", "saves"],
+                          (today - timedelta(days=29)).isoformat(), yesterday.isoformat(),
+                          "instagram", IG_ACCOUNT)
+        ig_info = windsor(api_key, ["followers_count", "media_count", "username"], recent_from, today_s,
+                          "instagram", IG_ACCOUNT)
+        ig_ga = windsor(api_key, ["audience_gender_age_name", "audience_gender_age_size"], recent_from, today_s,
+                        "instagram", IG_ACCOUNT)
+        ig_city = windsor(api_key, ["city", "audience_city_size"], recent_from, today_s, "instagram", IG_ACCOUNT)
+        daily_ig = dict(ig.get("daily") or {})   # guarda o histórico além dos 30 dias que a API devolve
+        for r in ig_days:
+            d = r.get("date")
+            if d:
+                daily_ig[d] = [int(n(r.get(k))) for k in ("follower_count_1d", "views", "total_interactions",
+                                                           "likes", "comments", "shares", "saves")]
+        info = ig_info[0] if ig_info else {}
+        hist = dict(ig.get("followersHist") or {})
+        if info.get("followers_count"):
+            hist[today_s] = int(n(info.get("followers_count")))
+        GEN = {"F": "female", "M": "male", "U": "unknown"}
+        g, a = defaultdict(int), defaultdict(int)
+        for r in ig_ga:
+            nm = r.get("audience_gender_age_name") or ""
+            if "." not in nm:
+                continue
+            gg, aa = nm.split(".", 1)
+            v = int(n(r.get("audience_gender_age_size")))
+            g[GEN.get(gg, "unknown")] += v
+            a[aa] += v
+        cities = sorted(((re.sub(r"\s*\(state\)", "", r.get("city") or ""), int(n(r.get("audience_city_size"))))
+                         for r in ig_city if r.get("city")), key=lambda x: -x[1])
+        ig = {
+            "username": info.get("username") or ig.get("username"),
+            "followers": int(n(info.get("followers_count"))) or ig.get("followers"),
+            "media": int(n(info.get("media_count"))) or ig.get("media"),
+            "followersHist": dict(sorted(hist.items())),
+            "daily": dict(sorted(daily_ig.items())),
+            "audience": {"gender": dict(g), "age": dict(a), "cities": cities} if g else ig.get("audience"),
+        }
+    except WindsorError as e:
+        print(f"::warning::Instagram não atualizou ({e}); mantendo os dados anteriores")
+
     out = {
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "today": today_s,
@@ -293,6 +395,7 @@ def main() -> int:
         "budgets": budgets,
         "props": props,
         "engagement": engagement,
+        "social": {"ig": ig, "thru": thru},
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
